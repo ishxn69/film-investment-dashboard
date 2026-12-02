@@ -16,6 +16,21 @@ Watch the dashboard in action: https://youtu.be/-_Fja8Zba4s
 - **DAX**: calculated measures
 - **Data modelling**: star schema, one-to-many relationships
 
+## High Level Steps
+1. Generate stakeholder request with unclear requirements modelling real life requests
+2. Source dataset (TMDB)
+3. Map requirements to targets
+4. Define KPIs and visuals
+5. Wireframe the dashboard
+6. Clean data in a staging query (load disabled)
+7. Derive movies and movie_genres tables
+8. Relate tables (1:*, cross-filter Both)
+9. Add calculated columns
+10. Write DAX measures
+11. Build visuals
+12. Validate
+13. Publish
+
 ## Data Preparation
 
 1. Loaded the raw CSV into a **staging query** (not loaded to the model).
