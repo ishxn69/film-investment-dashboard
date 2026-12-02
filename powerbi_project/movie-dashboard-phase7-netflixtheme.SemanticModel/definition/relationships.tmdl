@@ -1,0 +1,10 @@
+relationship 125b9fbd-4dc6-4ab8-b585-f4eae074a4c6
+	joinOnDateBehavior: datePartOnly
+	fromColumn: movies.release_date
+	toColumn: LocalDateTable_61a77c1b-c833-437f-b9e0-b6148b57f75f.Date
+
+relationship b30dd17c-f201-892a-3ca3-480eab19b441
+	crossFilteringBehavior: bothDirections
+	fromColumn: movie_genres.id
+	toColumn: movies.id
+

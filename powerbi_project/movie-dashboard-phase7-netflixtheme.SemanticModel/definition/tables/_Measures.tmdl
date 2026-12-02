@@ -1,0 +1,61 @@
+table _Measures
+	lineageTag: ca10ad2b-378e-4778-87de-144975aa2d8e
+
+	measure 'All Films' = COUNTROWS(movies)
+		formatString: #,0
+		lineageTag: d5f8de10-93c0-4bae-af6e-0157aeb43d0f
+
+	measure 'Films Analyzed' = CALCULATE(DISTINCTCOUNT(movies[id]), movies[Included] = TRUE())
+		formatString: #,0
+		lineageTag: db1997f2-9ab3-4648-a2b1-a30c8712afad
+
+	measure 'Films Excluded' = CALCULATE(DISTINCTCOUNT(movies[id]), movies[Included] = FALSE())
+		formatString: #,0
+		lineageTag: dc1ebe57-8039-4084-8f68-8873c247e213
+
+	measure 'Avg Budget' = CALCULATE(AVERAGE(movies[budget]), movies[Included] = TRUE())
+		lineageTag: 6dcc3cc8-c5d1-4196-84ab-13363898f1ce
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Avg Revenue' = CALCULATE(AVERAGE(movies[revenue]), movies[Included] = TRUE())
+		formatString: $#,0.0,,"M"
+		lineageTag: a4720c3f-f9be-4e67-9f9f-ac5ce07dee0e
+
+		annotation PBI_FormatHint = {"isCustom":true}
+
+	measure 'Median ROI' = MEDIAN(movies[ROI Multiple])
+		formatString: 0.0"x"
+		lineageTag: 05db52ad-65fd-49b7-921c-ba38e09ffabb
+
+		annotation PBI_FormatHint = {"isCustom":true}
+
+	measure Hits = CALCULATE(DISTINCTCOUNT(movies[id]), movies[ROI Multiple] >= 2)
+		formatString: #,0
+		lineageTag: e0c5a5a7-da63-46eb-975d-b60f8b428200
+
+	measure 'Hit Rate' = DIVIDE([Hits], [Films Analyzed])
+		formatString: 0%;-0%;0%
+		lineageTag: e2d8cd55-5e69-429e-953d-9245014c709f
+
+	measure 'Total Profit' = SUM(movies[Profit])
+		formatString: 0
+		lineageTag: a513b605-59a7-493c-9831-04dc5bb46af1
+
+		annotation PBI_FormatHint = {"isDecimal":true}
+
+	measure 'Median Revenue (Rated)' = CALCULATE(MEDIAN(movies[revenue]), movies[Included] = TRUE(), movies[vote_count] >= 50)
+		formatString: 0.0
+		lineageTag: 72e9efee-c094-4c83-b6ca-6901758ed58b
+
+	partition _Measures = m
+		mode: import
+		source =
+				let
+				  Source = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("i44FAA==", BinaryEncoding.Base64), Compression.Deflate)), let _t = ((type nullable text) meta [Serialized.Text = true]) in type table [Column1 = _t]),
+				    #"Removed Columns" = Table.RemoveColumns(Source,{"Column1"})
+				in
+				  #"Removed Columns"
+
+	annotation PBI_ResultType = Table
+

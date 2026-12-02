@@ -1,0 +1,38 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "c78160873806142afcdf",
+  "position": {
+    "x": 48,
+    "y": 1024,
+    "z": 14000,
+    "height": 36,
+    "width": 1848,
+    "tabOrder": 14000
+  },
+  "visual": {
+    "visualType": "textbox",
+    "objects": {
+      "general": [
+        {
+          "properties": {
+            "paragraphs": [
+              {
+                "textRuns": [
+                  {
+                    "value": "Exclusions: missing budget or revenue, budgets under $1M. | ROI = (revenue / budget). | Hit = 2x budget (assumed breakeven) | Multi-genre films count in each genre. | Entries from 1980 onwards by default; data ends in 2016. | Box office only, not inflation-adjusted.",
+                    "textStyle": {
+                      "fontWeight": "bold",
+                      "fontSize": "11pt"
+                    }
+                  }
+                ],
+                "horizontalTextAlignment": "center"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

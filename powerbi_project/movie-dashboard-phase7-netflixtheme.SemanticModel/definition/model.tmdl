@@ -1,0 +1,28 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-AU
+	valueFilterBehavior: independent
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+/// Errors in queries that were loaded on 29/11/2026 7:17:27 PM.
+queryGroup 'Query Errors - 29/11/2026 7:17:27 PM'
+
+	annotation PBI_QueryGroupOrder = 0
+
+annotation __PBI_TimeIntelligenceEnabled = 1
+
+annotation PBI_QueryOrder = ["movies","Errors in tmdb_5000_movies","movie_genres","movies_staging","_Measures"]
+
+annotation PBI_ProTooling = ["DevMode"]
+
+ref table movies
+ref table DateTableTemplate_d06b23dd-dd5c-43f0-add0-6543f944cf8f
+ref table LocalDateTable_61a77c1b-c833-437f-b9e0-b6148b57f75f
+ref table movie_genres
+ref table _Measures
+
+ref cultureInfo en-US
+

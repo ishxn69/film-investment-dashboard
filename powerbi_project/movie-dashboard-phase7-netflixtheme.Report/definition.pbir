@@ -1,0 +1,8 @@
+{
+  "version": "4.0",
+  "datasetReference": {
+    "byPath": {
+      "path": "../movie-dashboard-phase7-netflixtheme.SemanticModel"
+    }
+  }
+}

@@ -1,0 +1,40 @@
+expression 'Errors in tmdb_5000_movies' =
+		let
+		Source = movies,
+		  #"Detected Type Mismatches" = let
+		    tableWithOnlyPrimitiveTypes = Table.SelectColumns(Source, Table.ColumnsOfType(Source, {type nullable number, type nullable text, type nullable logical, type nullable date, type nullable datetime, type nullable datetimezone, type nullable time, type nullable duration})),
+		    recordTypeFields = Type.RecordFields(Type.TableRow(Value.Type(tableWithOnlyPrimitiveTypes))),
+		    fieldNames = Record.FieldNames(recordTypeFields),
+		    fieldTypes = List.Transform(Record.ToList(recordTypeFields), each [Type]),
+		    pairs = List.Transform(List.Positions(fieldNames), (i) => {fieldNames{i}, (v) => if v = null or Value.Is(v, fieldTypes{i}) then v else error [Message = "The type of the value does not match the type of the column.", Detail = v], fieldTypes{i}})
+		in
+		    Table.TransformColumns(Source, pairs),
+		  #"Added Index" = Table.AddIndexColumn(#"Detected Type Mismatches", "Row Number" ,1),
+		  #"Kept Errors" = Table.SelectRowsWithErrors(#"Added Index", {"budget", "genres", "id", "original_language", "original_title", "popularity", "release_date", "revenue", "runtime", "title", "vote_average", "vote_count", "Year"}),
+		  #"Reordered Columns" = Table.ReorderColumns(#"Kept Errors", {"Row Number", "budget", "genres", "id", "original_language", "original_title", "popularity", "release_date", "revenue", "runtime", "title", "vote_average", "vote_count", "Year"}),
+		  #"Removed errors" = Table.RemoveRowsWithErrors(#"Reordered Columns")
+		in
+		  #"Removed errors"
+	lineageTag: fc36e245-4a88-426e-85bd-065f2340675d
+	queryGroup: 'Query Errors - 29/11/2026 7:17:27 PM'
+
+	annotation PBI_ResultType = Table
+
+expression movies_staging =
+		let
+		  Source = Csv.Document(File.Contents("C:\data\tmdb_5000_movies.csv"), [Delimiter = ",", Columns = 20, Encoding = 65001, QuoteStyle = QuoteStyle.None]),
+		  #"Promoted headers" = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+		  #"Changed column type" = Table.TransformColumnTypes(#"Promoted headers", {{"budget", Int64.Type}, {"genres", type text}, {"homepage", type text}, {"id", Int64.Type}, {"keywords", type text}, {"original_language", type text}, {"original_title", type text}, {"overview", type text}, {"popularity", type number}, {"production_companies", type text}, {"production_countries", type text}, {"release_date", type date}, {"revenue", Int64.Type}, {"runtime", Int64.Type}, {"spoken_languages", type text}, {"status", type text}, {"tagline", type text}, {"title", type text}, {"vote_average", type number}, {"vote_count", Int64.Type}}, "en-US"),
+		  #"Removed columns" = Table.RemoveColumns(#"Changed column type", {"homepage", "keywords", "overview", "production_companies", "spoken_languages", "status", "tagline", "production_countries"}),
+		  #"Replaced value" = Table.ReplaceValue(#"Removed columns", 0, null, Replacer.ReplaceValue, {"budget"}),
+		  #"Replaced value 1" = Table.ReplaceValue(#"Replaced value", 0, null, Replacer.ReplaceValue, {"revenue"}),
+		  #"Inserted year" = Table.AddColumn(#"Replaced value 1", "Year", each Date.Year([release_date]), type nullable number),
+		  #"Removed errors" = Table.RemoveRowsWithErrors(#"Inserted year"),
+		  #"Changed column type 1" = Table.TransformColumnTypes(#"Removed errors", {{"Year", Int64.Type}}),
+		  #"Reordered columns" = Table.ReorderColumns(#"Changed column type 1", {"id", "budget", "genres", "original_language", "original_title", "popularity", "release_date", "revenue", "runtime", "title", "vote_average", "vote_count", "Year"})
+		in
+		  #"Reordered columns"
+	lineageTag: 8ca76d50-d503-455a-82e4-2e685ba2aab8
+
+	annotation PBI_ResultType = Table
+

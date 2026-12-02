@@ -1,0 +1,35 @@
+table movie_genres
+	lineageTag: a3863489-cd0d-4127-a2d9-dc7912495a0c
+
+	column id
+		dataType: int64
+		formatString: 0
+		lineageTag: 08d7d99c-b732-40d2-8038-b8ab01c0a9e5
+		summarizeBy: none
+		sourceColumn: id
+
+		annotation SummarizationSetBy = Automatic
+
+	column genre
+		dataType: string
+		lineageTag: 803800c0-8501-4a50-8e5f-558f3af62613
+		summarizeBy: none
+		sourceColumn: genre
+
+		annotation SummarizationSetBy = Automatic
+
+	partition movie_genres = m
+		mode: import
+		source =
+				let
+				    Source = movies_staging,
+				    Keep = Table.SelectColumns(Source, {"id", "genres"}),
+				    #"Parse str to json" = Table.TransformColumns(Keep, {{"genres", Json.Document}}),
+				    #"Expanded lst to record" = Table.ExpandListColumn(#"Parse str to json", "genres"),
+				    Names = Table.ExpandRecordColumn(#"Expanded lst to record", "genres", {"name"}, {"genre"}),
+				    NoBlank = Table.SelectRows(Names, each [genre] <> null)
+				in
+				    NoBlank
+
+	annotation PBI_ResultType = Table
+

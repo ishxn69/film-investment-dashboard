@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "movie-dashboard-phase7-netflixtheme"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "c200e5f1-60f9-450b-a9fa-adb257dda53a"
+  }
+}
